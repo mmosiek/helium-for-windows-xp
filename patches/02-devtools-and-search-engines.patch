@@ -1,0 +1,431 @@
+--- a/third_party/devtools-frontend/src/front_end/BUILD.gn
++++ b/third_party/devtools-frontend/src/front_end/BUILD.gn
+@@ -212,7 +212,6 @@ group("unittests") {
+     "panels/timeline:unittests",
+     "panels/timeline/components:unittests",
+     "panels/timeline/components/insights:unittests",
+-    "panels/timeline/fixtures/traces",
+     "panels/timeline/overlays:unittests",
+     "panels/timeline/overlays/components:unittests",
+     "panels/timeline/track_appenders:unittests",
+--- a/third_party/devtools-frontend/src/front_end/models/trace/lantern/core/BUILD.gn
++++ b/third_party/devtools-frontend/src/front_end/models/trace/lantern/core/BUILD.gn
+@@ -38,5 +38,4 @@ ts_library("unittests") {
+     "../testing:bundle",
+   ]
+ 
+-  public_deps = [ "../../../../panels/timeline/fixtures/traces" ]
+ }
+--- a/third_party/devtools-frontend/src/front_end/models/trace/lantern/metrics/BUILD.gn
++++ b/third_party/devtools-frontend/src/front_end/models/trace/lantern/metrics/BUILD.gn
+@@ -54,5 +54,4 @@ ts_library("unittests") {
+     "../testing:bundle",
+   ]
+ 
+-  public_deps = [ "../../../../panels/timeline/fixtures/traces" ]
+ }
+--- a/third_party/devtools-frontend/src/front_end/models/trace/lantern/simulation/BUILD.gn
++++ b/third_party/devtools-frontend/src/front_end/models/trace/lantern/simulation/BUILD.gn
+@@ -51,5 +51,4 @@ ts_library("unittests") {
+     "../testing:bundle",
+   ]
+ 
+-  public_deps = [ "../../../../panels/timeline/fixtures/traces" ]
+ }
+--- a/third_party/devtools-frontend/src/front_end/panels/elements/WebCustomData.ts
++++ b/third_party/devtools-frontend/src/front_end/panels/elements/WebCustomData.ts
+@@ -2,7 +2,6 @@
+ // Use of this source code is governed by a BSD-style license that can be
+ // found in the LICENSE file.
+ 
+-import * as Root from '../../core/root/root.js';
+ 
+ /**
+  * Lazily loads the vscode.web-custom-data/browser.css-data.json and allows
+@@ -15,33 +14,14 @@ import * as Root from '../../core/root/r
+ export class WebCustomData {
+   #data = new Map<string, CSSProperty>();
+ 
+-  /** The test actually needs to wait for the result */
+-  readonly fetchPromiseForTest: Promise<unknown>;
+-
+-  constructor(remoteBase: string) {
+-    if (!remoteBase) {
+-      this.fetchPromiseForTest = Promise.resolve();
+-      return;
+-    }
+-    this.fetchPromiseForTest = fetch(`${remoteBase}third_party/vscode.web-custom-data/browsers.css-data.json`)
+-                                   .then(response => response.json())
+-                                   .then((json: CSSBrowserData) => {
+-                                     for (const property of json.properties) {
+-                                       this.#data.set(property.name, property);
+-                                     }
+-                                   })
+-                                   .catch();
+-  }
+-
+   /**
+    * Creates a fresh `WebCustomData` instance using the standard
+    * DevTools remote base.
+    * Throws if no valid remoteBase was found.
+    */
+   static create(): WebCustomData {
+-    const remoteBase = Root.Runtime.getRemoteBase();
+     // Silently skip loading of the CSS data if remoteBase is not set properly.
+-    return new WebCustomData(remoteBase?.base ?? '');
++    return new WebCustomData();
+   }
+ 
+   /**
+@@ -54,9 +34,6 @@ export class WebCustomData {
+   }
+ }
+ 
+-interface CSSBrowserData {
+-  properties: CSSProperty[];
+-}
+ 
+ export interface CSSProperty {
+   name: string;
+--- a/third_party/devtools-frontend/src/scripts/build/ninja/bundle.gni
++++ b/third_party/devtools-frontend/src/scripts/build/ninja/bundle.gni
+@@ -11,7 +11,7 @@ template("bundle") {
+          "You must define the 'entrypoint' for a bundle target")
+ 
+   node_action(target_name) {
+-    script = "scripts/build/esbuild.js"
++    script = "../../node/node_modules/@rollup/wasm-node/dist/bin/rollup"
+     forward_variables_from(invoker,
+                            [
+                              "visibility",
+@@ -21,27 +21,23 @@ template("bundle") {
+ 
+     inputs = [
+       invoker.entrypoint,
++      devtools_location_prepend + "scripts/build/rollup.config.mjs",
+       devtools_location_prepend + "scripts/build/devtools_plugin.js",
+       devtools_location_prepend + "scripts/devtools_paths.js",
+     ]
+ 
+-    _esbuild = devtools_location_prepend + "third_party/esbuild/esbuild"
+-    if (host_os == "win") {
+-      inputs += [ _esbuild + ".exe" ]
+-    } else {
+-      inputs += [ _esbuild ]
+-    }
+-
+     args = [
++      "--config",
++      rebase_path(
++          devtools_location_prepend + "scripts/build/rollup.config.mjs",
++          root_build_dir),
++      "--input",
+       rebase_path(invoker.entrypoint, root_build_dir),
++      "--file",
+       rebase_path(invoker.output_file_location, root_build_dir),
+       "--configSourcemaps",
+     ]
+ 
+-    if (!is_debug) {
+-      args += [ "--minify" ]
+-    }
+-
+     outputs = [ invoker.output_file_location ]
+   }
+ }
+--- a/third_party/search_engines_data/resources/definitions/prepopulated_engines.json
++++ b/third_party/search_engines_data/resources/definitions/prepopulated_engines.json
+@@ -170,30 +170,14 @@
+       "id": 114
+     },
+ 
+-    "google": {
++    "break_stuff_google": {
+       "name": "Google",
+       "keyword": "google.com",
+       "favicon_url": "https://www.google.com/images/branding/product/ico/googleg_alldp.ico",
+       "base_builtin_resource_id": "SEARCH_ENGINE_GOOGLE",
+-      "search_url": "{google:baseURL}search?q={searchTerms}&{google:RLZ}{google:originalQueryForSuggestion}{google:assistedQueryStats}{google:searchFieldtrialParameter}{google:language}{google:prefetchSource}{google:searchClient}{google:sourceId}{google:contextualSearchVersion}ie={inputEncoding}",
+-      "suggest_url": "{google:baseSuggestURL}search?{google:searchFieldtrialParameter}client={google:suggestClient}&gs_ri={google:suggestRid}&xssi=t&q={searchTerms}&{google:inputType}{google:omniboxFocusType}{google:cursorPosition}{google:currentPageUrl}{google:pageClassification}{google:clientCacheTimeToLive}{google:searchVersion}{google:sessionToken}{google:prefetchQuery}sugkey={google:suggestAPIKeyParameter}",
+-      "image_url": "{google:baseSearchByImageURL}upload",
+-      "image_translate_url": "{google:baseSearchByImageURL}upload?filtertype=tr&{imageTranslateSourceLocale}{imageTranslateTargetLocale}",
+-      "contextual_search_url": "{google:baseURL}_/contextualsearch?{google:contextualSearchVersion}{google:contextualSearchContextData}",
+-      "image_url_post_params": "encoded_image={google:imageThumbnail},image_url={google:imageURL},sbisrc={google:imageSearchSource},original_width={google:imageOriginalWidth},original_height={google:imageOriginalHeight},processed_image_dimensions={google:processedImageDimensions}",
+-      "image_translate_source_language_param_key": "sourcelang",
+-      "image_translate_target_language_param_key": "targetlang",
+-      "search_intent_params": ["si", "gs_ssp", "udm"],
+-      "alternate_urls": [
+-        "{google:baseURL}#q={searchTerms}",
+-        "{google:baseURL}search#q={searchTerms}",
+-        "{google:baseURL}webhp#q={searchTerms}",
+-        "{google:baseURL}s#q={searchTerms}",
+-        "{google:baseURL}s?q={searchTerms}"
+-      ],
+-      "type": "SEARCH_ENGINE_GOOGLE",
+-      "preconnect_to_search_url" : "ALLOWED",
+-      "prefetch_likely_navigations" : "ALLOWED",
++      "search_url": "https://www.google.com/search?q={searchTerms}",
++      "suggest_url": "https://www.google.com/complete/search?client=chrome&q={searchTerms}",
++      "type": "SEARCH_ENGINE_OTHER",
+       "id": 1
+     },
+ 
+--- a/third_party/search_engines_data/resources/definitions/regional_settings.json
++++ b/third_party/search_engines_data/resources/definitions/regional_settings.json
+@@ -3,6 +3,19 @@
+ // found in the LICENSE file.
+ {
+   "elements": {
++    "ZZ": {
++      // Default
++      "search_engines": [
++          "&duckduckgo",
++          "&ecosia",
++          "&bing",
++          "&break_stuff_google",
++          "&qwant",
++          "&kagi"
++      ]
++    }
++  },
++  "elements_ignored": {
+     "AE": {
+       // United Arab Emirates
+       "search_engines": [
+@@ -1154,7 +1167,8 @@
+     "name": "kRegionalSettings",
+     "export_items": false,
+     "map_key_type": "country_codes::CountryId",
+-    "map_aliases": {
++    "map_aliases": {},
++    "map_aliases_ignored": {
+       "AD": "ES", // Andorra
+       "AF": "ZZ", // Afghanistan
+       "AG": "ZZ", // Antigua and Barbuda
+--- a/third_party/search_engines_data/resources/definitions/prepopulated_engines.json
++++ b/third_party/search_engines_data/resources/definitions/prepopulated_engines.json
+@@ -52,7 +52,7 @@
+     "bing": {
+       "name": "Microsoft Bing",
+       "keyword": "bing.com",
+-      "favicon_url": "https://www.bing.com/sa/simg/bing_p_rr_teal_min.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_BING",
+       "logo_url": "https://cdn.sapphire.microsoftapp.net/icons/bing_144.png",
+       "search_url": "https://www.bing.com/search?q={searchTerms}",
+@@ -120,7 +120,7 @@
+     "duckduckgo": {
+       "name": "DuckDuckGo",
+       "keyword": "duckduckgo.com",
+-      "favicon_url": "https://duckduckgo.com/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_DUCKDUCKGO",
+       "logo_url": "https://staticcdn.duckduckgo.com/android/DuckDuckGoLogo.png",
+       "search_url": "https://duckduckgo.com/?q={searchTerms}",
+@@ -139,7 +139,7 @@
+     "ecosia": {
+       "name": "Ecosia",
+       "keyword": "ecosia.org",
+-      "favicon_url": "https://cdn.ecosia.org/assets/images/ico/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_ECOSIA",
+       "logo_url": "https://cdn.ecosia.org/static/icons/japan-choice-screen-logo.png",
+       "search_url": "https://www.ecosia.org/search?q={searchTerms}",
+@@ -173,7 +173,7 @@
+     "break_stuff_google": {
+       "name": "Google",
+       "keyword": "google.com",
+-      "favicon_url": "https://www.google.com/images/branding/product/ico/googleg_alldp.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_GOOGLE",
+       "search_url": "https://www.google.com/search?q={searchTerms}",
+       "suggest_url": "https://www.google.com/complete/search?client=chrome&q={searchTerms}",
+@@ -197,7 +197,7 @@
+       "search_url": "https://kagi.com/search?q={searchTerms}",
+       "suggest_url": "https://kagisuggest.com/api/autosuggest?q={searchTerms}",
+       "new_tab_url": "https://kagi.com/",
+-      "favicon_url": "https://kagi.com/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_KAGI",
+       "type": "SEARCH_ENGINE_KAGI",
+       "id": 115
+@@ -339,7 +339,7 @@
+     "qwant": {
+       "name": "Qwant",
+       "keyword": "qwant.com",
+-      "favicon_url": "https://www.qwant.com/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_QWANT",
+       "search_url": "https://www.qwant.com/?q={searchTerms}",
+       "suggest_url": "https://api.qwant.com/api/suggest/?q={searchTerms}",
+--- a/third_party/devtools-frontend/src/front_end/panels/elements/elements-meta.ts
++++ b/third_party/devtools-frontend/src/front_end/panels/elements/elements-meta.ts
+@@ -446,11 +446,11 @@ UI.ActionRegistration.registerActionExte
+   iconClass: UI.ActionRegistration.IconClass.LARGEICON_NODE_SEARCH,
+   bindings: [
+     {
+-      shortcut: 'Ctrl+Shift+C',
++      shortcut: 'Ctrl+Shift+E',
+       platform: UI.ActionRegistration.Platforms.WINDOWS_LINUX,
+     },
+     {
+-      shortcut: 'Meta+Shift+C',
++      shortcut: 'Meta+Shift+E',
+       platform: UI.ActionRegistration.Platforms.MAC,
+     },
+   ],
+--- a/third_party/devtools-frontend/src/front_end/panels/recorder/RecorderController.ts
++++ b/third_party/devtools-frontend/src/front_end/panels/recorder/RecorderController.ts
+@@ -1459,9 +1459,6 @@ export class RecorderController extends
+               }
+             ></devtools-button>
+             <div class="feedback">
+-              <x-link class="x-link" title=${i18nString(UIStrings.sendFeedback)} href=${
+-                FEEDBACK_URL
+-              } jslog=${VisualLogging.link('feedback').track({click: true})}>${i18nString(UIStrings.sendFeedback)}</x-link>
+             </div>
+             <div class="separator"></div>
+             <devtools-shortcut-dialog
+--- a/third_party/devtools-frontend/src/front_end/entrypoints/devtools_app/devtools_app.ts
++++ b/third_party/devtools-frontend/src/front_end/entrypoints/devtools_app/devtools_app.ts
+@@ -26,7 +26,6 @@ import '../../panels/web_audio/web_audio
+ import '../../panels/webauthn/webauthn-meta.js';
+ import '../../panels/layer_viewer/layer_viewer-meta.js';
+ import '../../panels/recorder/recorder-meta.js';
+-import '../../panels/whats_new/whats_new-meta.js';
+ 
+ import * as Root from '../../core/root/root.js';
+ import * as Main from '../main/main.js';
+--- a/third_party/devtools-frontend/src/front_end/entrypoints/main/MainImpl.ts
++++ b/third_party/devtools-frontend/src/front_end/entrypoints/main/MainImpl.ts
+@@ -986,8 +986,10 @@ export class MainMenuItem implements UI.
+       }, {additionalElement, isPreviewFeature: viewExtension.isPreviewFeature(), jslogContext: id});
+     }
+ 
++    /*
+     const helpSubMenu = contextMenu.footerSection().appendSubMenuItem(i18nString(UIStrings.help), false, 'help');
+     helpSubMenu.appendItemsAtLocation('mainMenuHelp');
++    */
+   }
+ }
+ 
+--- a/third_party/devtools-frontend/src/front_end/panels/settings/BUILD.gn
++++ b/third_party/devtools-frontend/src/front_end/panels/settings/BUILD.gn
+@@ -55,7 +55,6 @@ devtools_ui_module("settings") {
+     "../../ui/legacy/components/utils:bundle",
+     "../../ui/lit:bundle",
+     "../utils:bundle",
+-    "./components:bundle",
+   ]
+ }
+ 
+--- a/third_party/devtools-frontend/src/front_end/panels/settings/SettingsScreen.ts
++++ b/third_party/devtools-frontend/src/front_end/panels/settings/SettingsScreen.ts
+@@ -21,7 +21,6 @@ import {html, render} from '../../ui/lit
+ import * as VisualLogging from '../../ui/visual_logging/visual_logging.js';
+ import {PanelUtils} from '../utils/utils.js';
+ 
+-import * as PanelComponents from './components/components.js';
+ import type {KeybindsSettingsTab} from './KeybindsSettingsTab.js';
+ import settingsScreenStyles from './settingsScreen.css.js';
+ 
+@@ -221,11 +220,8 @@ interface SettingsTab {
+ }
+ 
+ export class GenericSettingsTab extends UI.Widget.VBox implements SettingsTab {
+-  private readonly syncSection = new PanelComponents.SyncSection.SyncSection();
+   private readonly settingToControl = new Map<Common.Settings.Setting<unknown>, HTMLElement>();
+   private readonly containerElement: HTMLElement;
+-  #updateSyncSectionTimerId = -1;
+-  #syncSectionUpdatePromise: Promise<void>|null = null;
+ 
+   constructor() {
+     super({jslog: `${VisualLogging.pane('preferences')}`});
+@@ -235,7 +231,6 @@ export class GenericSettingsTab extends
+         this.contentElement.createChild('div', 'settings-card-container-wrapper').createChild('div');
+ 
+     this.containerElement.classList.add('settings-multicolumn-card-container');
+-    this.syncSection.markAsRoot();
+ 
+     // AI, GRID, MOBILE, EMULATION, and RENDERING are intentionally excluded from this list.
+     // AI settings are displayed in their own tab.
+@@ -295,35 +290,13 @@ export class GenericSettingsTab extends
+   override wasShown(): void {
+     UI.Context.Context.instance().setFlavor(GenericSettingsTab, this);
+     super.wasShown();
+-    this.updateSyncSection();
+   }
+ 
+   override willHide(): void {
+-    if (this.#updateSyncSectionTimerId > 0) {
+-      window.clearTimeout(this.#updateSyncSectionTimerId);
+-      this.#updateSyncSectionTimerId = -1;
+-    }
+     super.willHide();
+     UI.Context.Context.instance().setFlavor(GenericSettingsTab, null);
+   }
+ 
+-  private updateSyncSection(): void {
+-    if (this.#updateSyncSectionTimerId > 0) {
+-      window.clearTimeout(this.#updateSyncSectionTimerId);
+-      this.#updateSyncSectionTimerId = -1;
+-    }
+-
+-    this.#syncSectionUpdatePromise =
+-        new Promise<Host.InspectorFrontendHostAPI.SyncInformation>(
+-            resolve => Host.InspectorFrontendHost.InspectorFrontendHostInstance.getSyncInformation(resolve))
+-            .then(syncInfo => {
+-              this.syncSection.syncInfo = syncInfo;
+-              if (!syncInfo.isSyncActive || !syncInfo.arePreferencesSynced) {
+-                this.#updateSyncSectionTimerId = window.setTimeout(this.updateSyncSection.bind(this), 500);
+-              }
+-            });
+-  }
+-
+   private createExtensionSection(settings: Common.Settings.SettingRegistration[]): void {
+     const sectionName = Common.Settings.SettingCategory.EXTENSIONS;
+     const settingUI = Components.Linkifier.LinkHandlerSettingUI.instance();
+@@ -336,12 +309,7 @@ export class GenericSettingsTab extends
+     // Always create the EXTENSIONS section and append the link handling control.
+     if (category === Common.Settings.SettingCategory.EXTENSIONS) {
+       this.createExtensionSection(settings);
+-    } else if (category === Common.Settings.SettingCategory.ACCOUNT && settings.length > 0) {
+-      const syncCard = createSettingsCard(
+-          Common.SettingRegistration.getLocalizedSettingsCategory(Common.SettingRegistration.SettingCategory.ACCOUNT),
+-          this.syncSection.element);
+-      this.containerElement.appendChild(syncCard);
+-    } else if (settings.length > 0) {
++    } else if (category !== Common.Settings.SettingCategory.ACCOUNT && settings.length > 0) {
+       this.createStandardSectionElement(category, settings);
+     }
+   }
+@@ -371,10 +339,6 @@ export class GenericSettingsTab extends
+       const element = this.settingToControl.get(setting);
+       if (element) {
+         PanelUtils.highlightElement(element);
+-      } else if (setting.name === 'receive-gdp-badges') {
+-        void this.#syncSectionUpdatePromise?.then(() => {
+-          void this.syncSection.highlightReceiveBadgesSetting();
+-        });
+       }
+     }
+   }
+--- a/third_party/devtools-frontend/src/config/gni/devtools_grd_files.gni
++++ b/third_party/devtools-frontend/src/config/gni/devtools_grd_files.gni
+@@ -738,7 +738,6 @@ grd_files_bundled_sources = [
+   "front_end/panels/security/security.js",
+   "front_end/panels/sensors/sensors-meta.js",
+   "front_end/panels/sensors/sensors.js",
+-  "front_end/panels/settings/components/components.js",
+   "front_end/panels/settings/emulation/components/components.js",
+   "front_end/panels/settings/emulation/emulation-meta.js",
+   "front_end/panels/settings/emulation/emulation.js",
+@@ -1911,8 +1910,6 @@ grd_files_unbundled_sources = [
+   "front_end/panels/settings/SettingsScreen.js",
+   "front_end/panels/settings/WorkspaceSettingsTab.js",
+   "front_end/panels/settings/aiSettingsTab.css.js",
+-  "front_end/panels/settings/components/SyncSection.js",
+-  "front_end/panels/settings/components/syncSection.css.js",
+   "front_end/panels/settings/editFileSystemView.css.js",
+   "front_end/panels/settings/emulation/DevicesSettingsTab.js",
+   "front_end/panels/settings/emulation/components/UserAgentClientHintsForm.js",

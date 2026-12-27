@@ -1,0 +1,362 @@
+name: Build one arch
+on:
+  workflow_call:
+    inputs:
+      arch:
+        type: string
+        required: true
+
+# github kills jobs after 6h, so the build is split into 16 stages
+jobs:
+  stage-1:
+    runs-on: windows-2022
+    timeout-minutes: 355
+    outputs:
+      finished: ${{ steps.stage.outputs.finished }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install httplib2==0.22.0 pillow
+          python scripts/prepare.py C:\hxp
+          npm install --no-audit --no-fund --prefix .github/actions/stage
+      - id: stage
+        uses: ./.github/actions/stage
+        with:
+          arch: ${{ inputs.arch }}
+          finished: 'false'
+          first: 'true'
+  stage-2:
+    needs: stage-1
+    if: needs.stage-1.outputs.finished != 'true'
+    runs-on: windows-2022
+    timeout-minutes: 355
+    outputs:
+      finished: ${{ steps.stage.outputs.finished }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install httplib2==0.22.0 pillow
+          python scripts/prepare.py C:\hxp
+          npm install --no-audit --no-fund --prefix .github/actions/stage
+      - id: stage
+        uses: ./.github/actions/stage
+        with:
+          arch: ${{ inputs.arch }}
+          finished: 'false'
+          first: 'false'
+  stage-3:
+    needs: stage-2
+    if: needs.stage-2.outputs.finished != 'true'
+    runs-on: windows-2022
+    timeout-minutes: 355
+    outputs:
+      finished: ${{ steps.stage.outputs.finished }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install httplib2==0.22.0 pillow
+          python scripts/prepare.py C:\hxp
+          npm install --no-audit --no-fund --prefix .github/actions/stage
+      - id: stage
+        uses: ./.github/actions/stage
+        with:
+          arch: ${{ inputs.arch }}
+          finished: 'false'
+          first: 'false'
+  stage-4:
+    needs: stage-3
+    if: needs.stage-3.outputs.finished != 'true'
+    runs-on: windows-2022
+    timeout-minutes: 355
+    outputs:
+      finished: ${{ steps.stage.outputs.finished }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install httplib2==0.22.0 pillow
+          python scripts/prepare.py C:\hxp
+          npm install --no-audit --no-fund --prefix .github/actions/stage
+      - id: stage
+        uses: ./.github/actions/stage
+        with:
+          arch: ${{ inputs.arch }}
+          finished: 'false'
+          first: 'false'
+  stage-5:
+    needs: stage-4
+    if: needs.stage-4.outputs.finished != 'true'
+    runs-on: windows-2022
+    timeout-minutes: 355
+    outputs:
+      finished: ${{ steps.stage.outputs.finished }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install httplib2==0.22.0 pillow
+          python scripts/prepare.py C:\hxp
+          npm install --no-audit --no-fund --prefix .github/actions/stage
+      - id: stage
+        uses: ./.github/actions/stage
+        with:
+          arch: ${{ inputs.arch }}
+          finished: 'false'
+          first: 'false'
+  stage-6:
+    needs: stage-5
+    if: needs.stage-5.outputs.finished != 'true'
+    runs-on: windows-2022
+    timeout-minutes: 355
+    outputs:
+      finished: ${{ steps.stage.outputs.finished }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install httplib2==0.22.0 pillow
+          python scripts/prepare.py C:\hxp
+          npm install --no-audit --no-fund --prefix .github/actions/stage
+      - id: stage
+        uses: ./.github/actions/stage
+        with:
+          arch: ${{ inputs.arch }}
+          finished: 'false'
+          first: 'false'
+  stage-7:
+    needs: stage-6
+    if: needs.stage-6.outputs.finished != 'true'
+    runs-on: windows-2022
+    timeout-minutes: 355
+    outputs:
+      finished: ${{ steps.stage.outputs.finished }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install httplib2==0.22.0 pillow
+          python scripts/prepare.py C:\hxp
+          npm install --no-audit --no-fund --prefix .github/actions/stage
+      - id: stage
+        uses: ./.github/actions/stage
+        with:
+          arch: ${{ inputs.arch }}
+          finished: 'false'
+          first: 'false'
+  stage-8:
+    needs: stage-7
+    if: needs.stage-7.outputs.finished != 'true'
+    runs-on: windows-2022
+    timeout-minutes: 355
+    outputs:
+      finished: ${{ steps.stage.outputs.finished }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install httplib2==0.22.0 pillow
+          python scripts/prepare.py C:\hxp
+          npm install --no-audit --no-fund --prefix .github/actions/stage
+      - id: stage
+        uses: ./.github/actions/stage
+        with:
+          arch: ${{ inputs.arch }}
+          finished: 'false'
+          first: 'false'
+  stage-9:
+    needs: stage-8
+    if: needs.stage-8.outputs.finished != 'true'
+    runs-on: windows-2022
+    timeout-minutes: 355
+    outputs:
+      finished: ${{ steps.stage.outputs.finished }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install httplib2==0.22.0 pillow
+          python scripts/prepare.py C:\hxp
+          npm install --no-audit --no-fund --prefix .github/actions/stage
+      - id: stage
+        uses: ./.github/actions/stage
+        with:
+          arch: ${{ inputs.arch }}
+          finished: 'false'
+          first: 'false'
+  stage-10:
+    needs: stage-9
+    if: needs.stage-9.outputs.finished != 'true'
+    runs-on: windows-2022
+    timeout-minutes: 355
+    outputs:
+      finished: ${{ steps.stage.outputs.finished }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install httplib2==0.22.0 pillow
+          python scripts/prepare.py C:\hxp
+          npm install --no-audit --no-fund --prefix .github/actions/stage
+      - id: stage
+        uses: ./.github/actions/stage
+        with:
+          arch: ${{ inputs.arch }}
+          finished: 'false'
+          first: 'false'
+  stage-11:
+    needs: stage-10
+    if: needs.stage-10.outputs.finished != 'true'
+    runs-on: windows-2022
+    timeout-minutes: 355
+    outputs:
+      finished: ${{ steps.stage.outputs.finished }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install httplib2==0.22.0 pillow
+          python scripts/prepare.py C:\hxp
+          npm install --no-audit --no-fund --prefix .github/actions/stage
+      - id: stage
+        uses: ./.github/actions/stage
+        with:
+          arch: ${{ inputs.arch }}
+          finished: 'false'
+          first: 'false'
+  stage-12:
+    needs: stage-11
+    if: needs.stage-11.outputs.finished != 'true'
+    runs-on: windows-2022
+    timeout-minutes: 355
+    outputs:
+      finished: ${{ steps.stage.outputs.finished }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install httplib2==0.22.0 pillow
+          python scripts/prepare.py C:\hxp
+          npm install --no-audit --no-fund --prefix .github/actions/stage
+      - id: stage
+        uses: ./.github/actions/stage
+        with:
+          arch: ${{ inputs.arch }}
+          finished: 'false'
+          first: 'false'
+  stage-13:
+    needs: stage-12
+    if: needs.stage-12.outputs.finished != 'true'
+    runs-on: windows-2022
+    timeout-minutes: 355
+    outputs:
+      finished: ${{ steps.stage.outputs.finished }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install httplib2==0.22.0 pillow
+          python scripts/prepare.py C:\hxp
+          npm install --no-audit --no-fund --prefix .github/actions/stage
+      - id: stage
+        uses: ./.github/actions/stage
+        with:
+          arch: ${{ inputs.arch }}
+          finished: 'false'
+          first: 'false'
+  stage-14:
+    needs: stage-13
+    if: needs.stage-13.outputs.finished != 'true'
+    runs-on: windows-2022
+    timeout-minutes: 355
+    outputs:
+      finished: ${{ steps.stage.outputs.finished }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install httplib2==0.22.0 pillow
+          python scripts/prepare.py C:\hxp
+          npm install --no-audit --no-fund --prefix .github/actions/stage
+      - id: stage
+        uses: ./.github/actions/stage
+        with:
+          arch: ${{ inputs.arch }}
+          finished: 'false'
+          first: 'false'
+  stage-15:
+    needs: stage-14
+    if: needs.stage-14.outputs.finished != 'true'
+    runs-on: windows-2022
+    timeout-minutes: 355
+    outputs:
+      finished: ${{ steps.stage.outputs.finished }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install httplib2==0.22.0 pillow
+          python scripts/prepare.py C:\hxp
+          npm install --no-audit --no-fund --prefix .github/actions/stage
+      - id: stage
+        uses: ./.github/actions/stage
+        with:
+          arch: ${{ inputs.arch }}
+          finished: 'false'
+          first: 'false'
+  stage-16:
+    needs: stage-15
+    if: needs.stage-15.outputs.finished != 'true'
+    runs-on: windows-2022
+    timeout-minutes: 355
+    outputs:
+      finished: ${{ steps.stage.outputs.finished }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install httplib2==0.22.0 pillow
+          python scripts/prepare.py C:\hxp
+          npm install --no-audit --no-fund --prefix .github/actions/stage
+      - id: stage
+        uses: ./.github/actions/stage
+        with:
+          arch: ${{ inputs.arch }}
+          finished: 'false'
+          first: 'false'
+      - if: steps.stage.outputs.finished != 'true'
+        run: throw 'Build did not finish in 16 stages.'

@@ -1,0 +1,18 @@
+name: Build stage
+description: Resumes the build and passes it to the next stage
+inputs:
+  arch:
+    description: x86 or x64
+    required: true
+  finished:
+    description: Whether the previous stage finished the build
+    required: true
+  first:
+    description: Whether this is the first stage
+    required: true
+outputs:
+  finished:
+    description: Whether the build is finished
+runs:
+  using: node24
+  main: index.js
