@@ -1,0 +1,221 @@
+diff --git a/build.py b/build.py
+index 6e5eac9..f1d1238 100644
+--- a/build.py
++++ b/build.py
+@@ -147,6 +147,10 @@ def main():
+         '--arm',
+         action='store_true'
+     )
++    parser.add_argument(
++        '--x86',
++        action='store_true'
++    )
+     parser.add_argument(
+         '--tarball',
+         action='store_true'
+@@ -190,7 +194,7 @@ def main():
+             downloads.unpack_downloads(download_info, downloads_cache, None, source_tree, extractors)
+         else:
+             # Clone sources
+-            subprocess.run([sys.executable, str(Path('helium-chromium', 'utils', 'clone.py')), '-o', 'build\\src', '-p', 'win-arm64' if args.arm else 'win64'], check=True)
++            subprocess.run([sys.executable, str(Path('helium-chromium', 'utils', 'clone.py')), '-o', 'build\\src', '-p', 'win32' if args.x86 else 'win-arm64' if args.arm else 'win64'], check=True)
+ 
+         # Retrieve windows downloads
+         get_logger().info('Downloading required files...')
+@@ -222,8 +226,11 @@ def main():
+             pruning_list.read_text(encoding=ENCODING).splitlines()
+         )
+         if unremovable_files:
+-            get_logger().error('Files could not be pruned: %s', unremovable_files)
+-            parser.exit(1)
++            # pruning.list is from .132, some files are gone in .256
++            get_logger().warning('%d files to prune do not exist: %s', len(unremovable_files),
++                                 sorted(unremovable_files)[:50])
++            if len(unremovable_files) > 500:
++                parser.exit(1)
+ 
+         # Unpack downloads
+         DIRECTX = source_tree / 'third_party' / 'microsoft_dxheaders' / 'src'
+@@ -307,6 +314,7 @@ def main():
+     HOST_CPU_IS_64BIT = sys.maxsize > 2**32
+     RUST_DIR_DST = source_tree / 'third_party' / 'rust-toolchain'
+     RUST_DIR_SRC64 = source_tree / 'third_party' / 'rust-toolchain-x64'
++    RUST_DIR_SRC86 = source_tree / 'third_party' / 'rust-toolchain-x86'
+     RUST_DIR_SRCARM = source_tree / 'third_party' / 'rust-toolchain-arm'
+     RUST_FLAG_FILE = RUST_DIR_DST / 'INSTALLED_VERSION'
+     if not args.ci or not RUST_FLAG_FILE.exists():
+@@ -314,7 +322,7 @@ def main():
+         DIRS_TO_COPY = ['bin', 'lib']
+ 
+         # Loop over all source folders
+-        for rust_dir_src in [RUST_DIR_SRC64, RUST_DIR_SRCARM]:
++        for rust_dir_src in [RUST_DIR_SRC64, RUST_DIR_SRC86, RUST_DIR_SRCARM]:
+             # Loop over all dirs to copy
+             for dir_to_copy in DIRS_TO_COPY:
+                 # Copy bin folder for host architecture
+@@ -344,7 +352,9 @@ def main():
+         gn_flags = (_ROOT_DIR / 'helium-chromium' / 'flags.gn').read_text(encoding=ENCODING)
+         gn_flags += '\n'
+         windows_flags = (_ROOT_DIR / 'flags.windows.gn').read_text(encoding=ENCODING)
+-        if args.arm:
++        if args.x86:
++            windows_flags = windows_flags.replace('x64', 'x86')
++        elif args.arm:
+             windows_flags = windows_flags.replace('x64', 'arm64')
+         if args.tarball:
+             windows_flags += '\nchrome_pgo_phase=0\n'
+@@ -382,28 +392,28 @@ def main():
+     ninja_commandline = ['third_party\\ninja\\ninja.exe']
+     if args.thread_count is not None:
+         ninja_commandline.append('-j')
+-        ninja_commandline.append(args.thread_count)
++        ninja_commandline.append(str(args.thread_count))
+     ninja_commandline.append('-C')
+     ninja_commandline.append('out\\Default')
+ 
+     if not args.ci or not args.build_installer:
+         ninja_commandline.append('chrome')
+-        ninja_commandline.append('chromedriver')
+-        ninja_commandline.append('setup')
+ 
+-    if not args.ci or args.build_installer:
++    if args.build_installer:
+         ninja_commandline.append('mini_installer')
+ 
+     # Run ninja
+     if args.ci:
+-        max_time = 5.5 * 60 * 60
++        max_time = 4.25 * 60 * 60  # leaves time to pack and upload the tree
+         secs_spent = int(time.time()) - args.ci
+         timeout = int(max_time - secs_spent)
+         print(f"{timeout} seconds left for build")
++        if timeout < 60 and not args.do_package:
++            sys.exit(42)
+ 
+         if args.do_package:
+             os.chdir(_ROOT_DIR)
+-            subprocess.run([sys.executable, 'package.py'])
++            subprocess.run([sys.executable, 'package.py', '--cpu-arch', '32bit' if args.x86 else '64bit'], check=True)
+         else:
+             _run_build_process_timeout(*ninja_commandline, timeout=timeout)
+     else:
+diff --git a/downloads.ini b/downloads.ini
+index 9ae9ff9..9256617 100644
+--- a/downloads.ini
++++ b/downloads.ini
+@@ -130,6 +130,13 @@ download_filename = rust-nightly-%(version)s-x86_64-pc-windows-msvc.tar.gz
+ sha512 = 44b2b2ec40095ccd87f17b17c38c328a3caa0cbdf14371c5d4fb8d1b5a0c9ba757d56a464374a053ced0459435892ce12e00a73fbf4f6eae8d0d3ca7306b8918
+ output_path = third_party/rust-toolchain-x64
+ strip_leading_dirs=rust-nightly-x86_64-pc-windows-msvc
++[rust-x86]
++version = 2025-11-11
++url = https://static.rust-lang.org/dist/%(version)s/rust-nightly-i686-pc-windows-msvc.tar.gz
++download_filename = rust-nightly-%(version)s-i686-pc-windows-msvc.tar.gz
++sha512 = dad606a6682d40a71e833ce964aabcb8afa58209d72794ae6a8748d501a27380b8f365e684565e5919dbc9e1f54aaa66796ab4dc7e9fb6ec2bc17fa883c8ed42
++output_path = third_party/rust-toolchain-x86
++strip_leading_dirs=rust-nightly-i686-pc-windows-msvc
+ [rust-arm]
+ version = 2025-11-11
+ url = https://static.rust-lang.org/dist/%(version)s/rust-nightly-aarch64-pc-windows-msvc.tar.gz
+diff --git a/helium-chromium/utils/clone.py b/helium-chromium/utils/clone.py
+index c50e714..496189a 100644
+--- a/helium-chromium/utils/clone.py
++++ b/helium-chromium/utils/clone.py
+@@ -17,7 +17,7 @@ from shutil import copytree, copy, move
+ from stat import S_IWRITE
+ from subprocess import run
+ 
+-from _common import ENCODING, add_common_params, get_chromium_version, get_logger
++from _common import ENCODING, add_common_params, get_logger
+ 
+ # Config file for gclient
+ # Instances of 'src' replaced with UC_OUT, which will be replaced with the output directory
+@@ -44,12 +44,13 @@ target_cpu = ['x64'];
+ target_cpu_only = True;
+ """
+ 
++SUPERMIUM_COMMIT = '82756ad44eee3166e8ac4fa7605632690ac70bc9'
++
+ 
+ def clone(args): # pylint: disable=too-many-branches, too-many-locals, too-many-statements
+     """Clones, downloads, and generates the required sources"""
+     get_logger().info('Setting up cloning environment')
+     iswin = sys.platform.startswith('win')
+-    chromium_version = get_chromium_version()
+     ucstaging = args.output / 'uc_staging'
+     dtpath = ucstaging / 'depot_tools'
+     gsuver = '5.30'
+@@ -67,21 +68,20 @@ def clone(args): # pylint: disable=too-many-branches, too-many-locals, too-many-
+     # Google has some regex strings that aren't escaped properly or set as raw
+     environ["PYTHONWARNINGS"] = "ignore::SyntaxWarning"
+ 
++    # patches are made for this exact commit
+     # depth=2 since generating LASTCHANGE and gpu_lists_version.h require at least two commits
+-    get_logger().info('Cloning chromium source: %s', chromium_version)
+-    if (args.output / '.git').exists():
+-        run(['git', 'fetch', 'origin', 'tag', chromium_version, '--depth=2'],
++    get_logger().info('Cloning Supermium source: %s', SUPERMIUM_COMMIT)
++    if not (args.output / '.git').exists():
++        args.output.mkdir(parents=True, exist_ok=True)
++        run(['git', 'init', '-q'], cwd=args.output, check=True)
++        run(['git', 'remote', 'add', 'origin', 'https://github.com/win32ss/supermium.git'],
+             cwd=args.output,
+             check=True)
+-        run(['git', 'reset', '--hard', 'FETCH_HEAD'], cwd=args.output, check=True)
+-        run(['git', 'clean', '-ffdx', '-e', 'uc_staging'], cwd=args.output, check=True)
+-    else:
+-        run([
+-            'git', 'clone', '-c', 'advice.detachedHead=false', '-b', chromium_version, '--depth=2',
+-            "https://chromium.googlesource.com/chromium/src",
+-            str(args.output)
+-        ],
+-            check=True)
++    for key, value in (('core.autocrlf', 'false'), ('core.longpaths', 'true'),
++                       ('advice.detachedHead', 'false')):
++        run(['git', 'config', key, value], cwd=args.output, check=True)
++    run(['git', 'fetch', '--depth=2', 'origin', SUPERMIUM_COMMIT], cwd=args.output, check=True)
++    run(['git', 'checkout', '-f', 'FETCH_HEAD'], cwd=args.output, check=True)
+ 
+     # Set up staging directory
+     ucstaging.mkdir(exist_ok=True)
+diff --git a/package.py b/package.py
+index edc46a7..1f59194 100644
+--- a/package.py
++++ b/package.py
+@@ -20,7 +20,6 @@ import argparse
+ import os
+ import platform
+ from pathlib import Path
+-import shutil
+ 
+ sys.path.insert(0, str(Path(__file__).resolve().parent / 'helium-chromium' / 'utils'))
+ import helium_version
+@@ -37,7 +36,7 @@ def _get_target_cpu(build_outputs):
+     if not _cached_target_cpu:
+         with open(build_outputs / 'args.gn', 'r') as f:
+             args_gn_text = f.read()
+-            for cpu in ('x64', 'arm64'):
++            for cpu in ('x64', 'x86', 'arm64'):
+                 if f'target_cpu="{cpu}"' in args_gn_text:
+                     _cached_target_cpu = cpu
+                     break
+@@ -64,10 +63,6 @@ def main():
+     version = f"{version_parts['HELIUM_MAJOR']}.{version_parts['HELIUM_MINOR']}." + \
+               f"{version_parts['HELIUM_PATCH']}.{version_parts['HELIUM_PLATFORM']}"
+ 
+-    shutil.copyfile('build/src/out/Default/mini_installer.exe',
+-        'build/helium_{}_{}-installer.exe'.format(
+-            version, _get_target_cpu(build_outputs)))
+-
+     timestamp = None
+     try:
+         with open('build/src/build/util/LASTCHANGE.committime', 'r') as ct:
+@@ -75,7 +70,7 @@ def main():
+     except FileNotFoundError:
+         pass
+ 
+-    output = Path('build/helium_{}_{}-windows.zip'.format(
++    output = Path('build/helium-xp_{}_{}-windows.zip'.format(
+         version, _get_target_cpu(build_outputs)))
+ 
+     excluded_files = set([

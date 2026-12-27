@@ -1,0 +1,362 @@
+name: Budowanie jednej architektury
+on:
+  workflow_call:
+    inputs:
+      arch:
+        type: string
+        required: true
+
+# github ubija joba po 6h, dlatego 16 etapow
+jobs:
+  etap-1:
+    runs-on: windows-2022
+    timeout-minutes: 355
+    outputs:
+      finished: ${{ steps.etap.outputs.finished }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install httplib2==0.22.0 pillow
+          python skrypty/przygotuj.py C:\hxp
+          npm install --no-audit --no-fund --prefix .github/actions/etap
+      - id: etap
+        uses: ./.github/actions/etap
+        with:
+          arch: ${{ inputs.arch }}
+          finished: 'false'
+          first: 'true'
+  etap-2:
+    needs: etap-1
+    if: needs.etap-1.outputs.finished != 'true'
+    runs-on: windows-2022
+    timeout-minutes: 355
+    outputs:
+      finished: ${{ steps.etap.outputs.finished }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install httplib2==0.22.0 pillow
+          python skrypty/przygotuj.py C:\hxp
+          npm install --no-audit --no-fund --prefix .github/actions/etap
+      - id: etap
+        uses: ./.github/actions/etap
+        with:
+          arch: ${{ inputs.arch }}
+          finished: 'false'
+          first: 'false'
+  etap-3:
+    needs: etap-2
+    if: needs.etap-2.outputs.finished != 'true'
+    runs-on: windows-2022
+    timeout-minutes: 355
+    outputs:
+      finished: ${{ steps.etap.outputs.finished }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install httplib2==0.22.0 pillow
+          python skrypty/przygotuj.py C:\hxp
+          npm install --no-audit --no-fund --prefix .github/actions/etap
+      - id: etap
+        uses: ./.github/actions/etap
+        with:
+          arch: ${{ inputs.arch }}
+          finished: 'false'
+          first: 'false'
+  etap-4:
+    needs: etap-3
+    if: needs.etap-3.outputs.finished != 'true'
+    runs-on: windows-2022
+    timeout-minutes: 355
+    outputs:
+      finished: ${{ steps.etap.outputs.finished }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install httplib2==0.22.0 pillow
+          python skrypty/przygotuj.py C:\hxp
+          npm install --no-audit --no-fund --prefix .github/actions/etap
+      - id: etap
+        uses: ./.github/actions/etap
+        with:
+          arch: ${{ inputs.arch }}
+          finished: 'false'
+          first: 'false'
+  etap-5:
+    needs: etap-4
+    if: needs.etap-4.outputs.finished != 'true'
+    runs-on: windows-2022
+    timeout-minutes: 355
+    outputs:
+      finished: ${{ steps.etap.outputs.finished }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install httplib2==0.22.0 pillow
+          python skrypty/przygotuj.py C:\hxp
+          npm install --no-audit --no-fund --prefix .github/actions/etap
+      - id: etap
+        uses: ./.github/actions/etap
+        with:
+          arch: ${{ inputs.arch }}
+          finished: 'false'
+          first: 'false'
+  etap-6:
+    needs: etap-5
+    if: needs.etap-5.outputs.finished != 'true'
+    runs-on: windows-2022
+    timeout-minutes: 355
+    outputs:
+      finished: ${{ steps.etap.outputs.finished }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install httplib2==0.22.0 pillow
+          python skrypty/przygotuj.py C:\hxp
+          npm install --no-audit --no-fund --prefix .github/actions/etap
+      - id: etap
+        uses: ./.github/actions/etap
+        with:
+          arch: ${{ inputs.arch }}
+          finished: 'false'
+          first: 'false'
+  etap-7:
+    needs: etap-6
+    if: needs.etap-6.outputs.finished != 'true'
+    runs-on: windows-2022
+    timeout-minutes: 355
+    outputs:
+      finished: ${{ steps.etap.outputs.finished }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install httplib2==0.22.0 pillow
+          python skrypty/przygotuj.py C:\hxp
+          npm install --no-audit --no-fund --prefix .github/actions/etap
+      - id: etap
+        uses: ./.github/actions/etap
+        with:
+          arch: ${{ inputs.arch }}
+          finished: 'false'
+          first: 'false'
+  etap-8:
+    needs: etap-7
+    if: needs.etap-7.outputs.finished != 'true'
+    runs-on: windows-2022
+    timeout-minutes: 355
+    outputs:
+      finished: ${{ steps.etap.outputs.finished }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install httplib2==0.22.0 pillow
+          python skrypty/przygotuj.py C:\hxp
+          npm install --no-audit --no-fund --prefix .github/actions/etap
+      - id: etap
+        uses: ./.github/actions/etap
+        with:
+          arch: ${{ inputs.arch }}
+          finished: 'false'
+          first: 'false'
+  etap-9:
+    needs: etap-8
+    if: needs.etap-8.outputs.finished != 'true'
+    runs-on: windows-2022
+    timeout-minutes: 355
+    outputs:
+      finished: ${{ steps.etap.outputs.finished }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install httplib2==0.22.0 pillow
+          python skrypty/przygotuj.py C:\hxp
+          npm install --no-audit --no-fund --prefix .github/actions/etap
+      - id: etap
+        uses: ./.github/actions/etap
+        with:
+          arch: ${{ inputs.arch }}
+          finished: 'false'
+          first: 'false'
+  etap-10:
+    needs: etap-9
+    if: needs.etap-9.outputs.finished != 'true'
+    runs-on: windows-2022
+    timeout-minutes: 355
+    outputs:
+      finished: ${{ steps.etap.outputs.finished }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install httplib2==0.22.0 pillow
+          python skrypty/przygotuj.py C:\hxp
+          npm install --no-audit --no-fund --prefix .github/actions/etap
+      - id: etap
+        uses: ./.github/actions/etap
+        with:
+          arch: ${{ inputs.arch }}
+          finished: 'false'
+          first: 'false'
+  etap-11:
+    needs: etap-10
+    if: needs.etap-10.outputs.finished != 'true'
+    runs-on: windows-2022
+    timeout-minutes: 355
+    outputs:
+      finished: ${{ steps.etap.outputs.finished }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install httplib2==0.22.0 pillow
+          python skrypty/przygotuj.py C:\hxp
+          npm install --no-audit --no-fund --prefix .github/actions/etap
+      - id: etap
+        uses: ./.github/actions/etap
+        with:
+          arch: ${{ inputs.arch }}
+          finished: 'false'
+          first: 'false'
+  etap-12:
+    needs: etap-11
+    if: needs.etap-11.outputs.finished != 'true'
+    runs-on: windows-2022
+    timeout-minutes: 355
+    outputs:
+      finished: ${{ steps.etap.outputs.finished }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install httplib2==0.22.0 pillow
+          python skrypty/przygotuj.py C:\hxp
+          npm install --no-audit --no-fund --prefix .github/actions/etap
+      - id: etap
+        uses: ./.github/actions/etap
+        with:
+          arch: ${{ inputs.arch }}
+          finished: 'false'
+          first: 'false'
+  etap-13:
+    needs: etap-12
+    if: needs.etap-12.outputs.finished != 'true'
+    runs-on: windows-2022
+    timeout-minutes: 355
+    outputs:
+      finished: ${{ steps.etap.outputs.finished }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install httplib2==0.22.0 pillow
+          python skrypty/przygotuj.py C:\hxp
+          npm install --no-audit --no-fund --prefix .github/actions/etap
+      - id: etap
+        uses: ./.github/actions/etap
+        with:
+          arch: ${{ inputs.arch }}
+          finished: 'false'
+          first: 'false'
+  etap-14:
+    needs: etap-13
+    if: needs.etap-13.outputs.finished != 'true'
+    runs-on: windows-2022
+    timeout-minutes: 355
+    outputs:
+      finished: ${{ steps.etap.outputs.finished }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install httplib2==0.22.0 pillow
+          python skrypty/przygotuj.py C:\hxp
+          npm install --no-audit --no-fund --prefix .github/actions/etap
+      - id: etap
+        uses: ./.github/actions/etap
+        with:
+          arch: ${{ inputs.arch }}
+          finished: 'false'
+          first: 'false'
+  etap-15:
+    needs: etap-14
+    if: needs.etap-14.outputs.finished != 'true'
+    runs-on: windows-2022
+    timeout-minutes: 355
+    outputs:
+      finished: ${{ steps.etap.outputs.finished }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install httplib2==0.22.0 pillow
+          python skrypty/przygotuj.py C:\hxp
+          npm install --no-audit --no-fund --prefix .github/actions/etap
+      - id: etap
+        uses: ./.github/actions/etap
+        with:
+          arch: ${{ inputs.arch }}
+          finished: 'false'
+          first: 'false'
+  etap-16:
+    needs: etap-15
+    if: needs.etap-15.outputs.finished != 'true'
+    runs-on: windows-2022
+    timeout-minutes: 355
+    outputs:
+      finished: ${{ steps.etap.outputs.finished }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install httplib2==0.22.0 pillow
+          python skrypty/przygotuj.py C:\hxp
+          npm install --no-audit --no-fund --prefix .github/actions/etap
+      - id: etap
+        uses: ./.github/actions/etap
+        with:
+          arch: ${{ inputs.arch }}
+          finished: 'false'
+          first: 'false'
+      - if: steps.etap.outputs.finished != 'true'
+        run: throw 'Budowanie nie zmieściło się w 16 etapach.'

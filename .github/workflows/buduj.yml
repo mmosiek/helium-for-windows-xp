@@ -1,0 +1,36 @@
+name: Zbuduj Helium XP
+on:
+  push:
+    tags:
+      - 'x86-*'
+      - 'x64-*'
+      - 'obie-*'
+  workflow_dispatch:
+    inputs:
+      wersja:
+        description: Co zbudować
+        type: choice
+        options:
+          - obie
+          - x86
+          - x64
+        default: obie
+
+permissions:
+  contents: read
+
+concurrency:
+  group: buduj-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  x86:
+    if: inputs.wersja == 'x86' || inputs.wersja == 'obie' || startsWith(github.ref, 'refs/tags/x86-') || startsWith(github.ref, 'refs/tags/obie-')
+    uses: ./.github/workflows/jedna-architektura.yml
+    with:
+      arch: x86
+  x64:
+    if: inputs.wersja == 'x64' || inputs.wersja == 'obie' || startsWith(github.ref, 'refs/tags/x64-') || startsWith(github.ref, 'refs/tags/obie-')
+    uses: ./.github/workflows/jedna-architektura.yml
+    with:
+      arch: x64

@@ -1,0 +1,18 @@
+name: Etap budowania
+description: Wznawia budowanie i przekazuje je do kolejnego etapu
+inputs:
+  arch:
+    description: x86 albo x64
+    required: true
+  finished:
+    description: Czy poprzedni etap skończył
+    required: true
+  first:
+    description: Czy to pierwszy etap
+    required: true
+outputs:
+  finished:
+    description: Czy budowanie jest skończone
+runs:
+  using: node24
+  main: index.js

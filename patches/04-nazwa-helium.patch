@@ -1,0 +1,143 @@
+diff --git a/chrome/app/chromium_strings.grd b/chrome/app/chromium_strings.grd
+index 4f69f0f..4e67cba 100644
+--- a/chrome/app/chromium_strings.grd
++++ b/chrome/app/chromium_strings.grd
+@@ -294,10 +294,10 @@ If you update this file, be sure also to update google_chrome_strings.grd. -->
+         </then>
+         <else>
+           <message name="IDS_PRODUCT_NAME" desc="The Chrome application name" translateable="false">
+-            Supermium
++            Helium
+           </message>
+           <message name="IDS_SHORT_PRODUCT_NAME" desc="The Chrome application short name." translateable="false">
+-            Supermium
++            Helium
+           </message>
+         </else>
+       </if>
+@@ -527,7 +527,7 @@ If you update this file, be sure also to update google_chrome_strings.grd. -->
+         </message>
+       </if>
+       <message name="IDS_ACCNAME_APP" desc="The accessible name for the app menu." translateable="false">
+-        Supermium
++        Helium
+       </message>
+       <!-- Hung Browser Detector -->
+       <if expr="is_win">
+@@ -617,7 +617,7 @@ Chromium is unable to recover your settings.
+         Chromium lets you know if your passwords are ever compromised
+       </message>
+       <message name="IDS_PASSWORD_MANAGER_TITLE_BRAND" desc="The product name used in the title of the password bubble." translateable="false">
+-        Supermium
++        Helium
+       </message>
+       <message name="IDS_PASSWORD_BUBBLES_PASSWORD_MANAGER_LINK_TEXT_SAVING_ON_DEVICE" desc="The text of the Google Password Manager links displayed on Password Manager bubbles footer when the credentials are stored only locally.">
+         Password Manager
+@@ -1054,7 +1054,7 @@ Chromium is unable to recover your settings.
+ 
+       <!-- Chrome sign-in page -->
+       <message name="IDS_CHROME_SIGNIN_TITLE" desc="Title on the about:chrome-signin page" translateable="false">
+-        Supermium
++        Helium
+       </message>
+ 
+       <!-- DICE sign-in promo strings -->
+@@ -2364,7 +2364,7 @@ Chromium is unable to recover your settings.
+       <!-- User happiness tracking survey UI -->
+       <if expr="not is_android">
+         <message name="IDS_HATS_BUBBLE_TITLE" translateable="false" desc="The title of Happiness Tracking Survey's invitation banner, it invites users to take a survey">
+-          Help us improve Supermium
++          Help us improve Helium
+         </message>
+       </if>
+ 
+@@ -2558,7 +2558,7 @@ Chromium is unable to recover your settings.
+       <!-- ChromiumUpdater Strings -->
+       <if expr="is_win">
+         <message name="IDS_FRIENDLY_COMPANY_NAME" desc="Company name" translateable="false">
+-          Supermium
++          Helium
+         </message>
+         <message name="IDS_NO_UPDATE_RESPONSE" desc="Updater response for no updates when handling install result.">
+           No update is available.
+diff --git a/chrome/install_static/chromium_install_modes.cc b/chrome/install_static/chromium_install_modes.cc
+index 39dad60..588b741 100644
+--- a/chrome/install_static/chromium_install_modes.cc
++++ b/chrome/install_static/chromium_install_modes.cc
+@@ -12,12 +12,16 @@
+ 
+ namespace install_static {
+ 
+-const wchar_t kCompanyPathName[] = L"";
++const wchar_t kCompanyPathName[] = L"imput";
+ 
+-const wchar_t kProductPathName[] = L"Supermium";
++#if defined(OFFICIAL_BUILD)
++const wchar_t kProductPathName[] = L"Helium";
++#else
++const wchar_t kProductPathName[] = L"Helium Dev";
++#endif
+ 
+ const size_t kProductPathNameLength = _countof(kProductPathName) - 1;
+ 
+-const char kSafeBrowsingName[] = "chromium";
++const char kSafeBrowsingName[] = "helium";
+ 
+ }  // namespace install_static
+diff --git a/chrome/install_static/chromium_install_modes.h b/chrome/install_static/chromium_install_modes.h
+index b2e6227..c1592cc 100644
+--- a/chrome/install_static/chromium_install_modes.h
++++ b/chrome/install_static/chromium_install_modes.h
+@@ -33,38 +33,38 @@ inline constexpr auto kInstallModes = std::to_array<InstallConstants>({
+             L"",  // Empty install_suffix for the primary install mode.
+         .logo_suffix = L"",  // No logo suffix for the primary install mode.
+         .app_guid =
+-            L"",  // Empty app_guid since no integration with Google Update.
+-        .base_app_name = L"Supemium",              // A distinct base_app_name.
+-        .base_app_id = L"Supemium",                // A distinct base_app_id.
+-        .browser_prog_id_prefix = L"SupemiumHTM",  // Browser ProgID prefix.
++            L"{FB68A146-637A-48C2-A0C4-1565DE45FEBD}",
++        .base_app_name = L"Helium",              // A distinct base_app_name.
++        .base_app_id = L"Helium",                // A distinct base_app_id.
++        .browser_prog_id_prefix = L"HeliumHTM",  // Browser ProgID prefix.
+         .browser_prog_id_description =
+-            L"Supermium HTML Document",  // Browser ProgID description.
+-        .direct_launch_url_scheme = "chromium",
+-        .pdf_prog_id_prefix = L"SupemiumPDF",  // PDF ProgID prefix.
++            L"Helium HTML Document",  // Browser ProgID description.
++        .direct_launch_url_scheme = "helium",
++        .pdf_prog_id_prefix = L"HeliumPDF",  // PDF ProgID prefix.
+         .pdf_prog_id_description =
+-            L"Supermium PDF Document",  // PDF ProgID description.
++            L"Helium PDF Document",  // PDF ProgID description.
+         .active_setup_guid =
+-            L"{7D2B3E1D-D096-4594-9D8F-A6667F12E0AC}",  // Active Setup
++            L"{FB68A146-637A-48C2-A0C4-1565DE45FEBD}",  // Active Setup
+                                                         // GUID.
+         .legacy_command_execute_clsid =
+-            L"{A2DF06F9-A21A-44A8-8A99-8B9C84F29160}",  // CommandExecuteImpl
++            L"{729D2994-A2D0-4A62-84F2-28105C0A3B83}",  // CommandExecuteImpl
+                                                         // CLSID.
+-        .toast_activator_clsid = {0x635EFA6F,
++        .toast_activator_clsid = {0xE9852F6C,
+                                   0x08D6,
+                                   0x4EC9,
+                                   {0xBD, 0x14, 0x8A, 0x0F, 0xDE, 0x97, 0x51,
+                                    0x59}},  // Toast Activator CLSID.
+-        .elevator_clsid = {0xD133B120,
++        .elevator_clsid = {0x140DE20F,
+                            0x6DB4,
+                            0x4D6B,
+                            {0x8B, 0xFE, 0x83, 0xBF, 0x8C, 0xA1, 0xB1,
+                             0xB0}},  // Elevator CLSID.
+-        .elevator_iid = {0xbb19a0e5,
++        .elevator_iid = {0xC89A04FF,
+                          0xc6,
+                          0x4966,
+                          {0x94, 0xb2, 0x5a, 0xfe, 0xc6, 0xfe, 0xd9,
+                           0x3a}},  // IElevator IID and TypeLib
+-        // {BB19A0E5-00C6-4966-94B2-5AFEC6FED93A}.
++        // {C89A04FF-8825-4629-B83E-77CC67D9CEED}.
+         .tracing_service_clsid = {0x83f69367,
+                                   0x442d,
+                                   0x447f,
