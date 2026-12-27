@@ -1,5 +1,5 @@
 diff --git a/build.py b/build.py
-index 6e5eac9..f1d1238 100644
+index 6e5eac9..9afa3f5 100644
 --- a/build.py
 +++ b/build.py
 @@ -147,6 +147,10 @@ def main():
@@ -64,12 +64,13 @@ index 6e5eac9..f1d1238 100644
              windows_flags = windows_flags.replace('x64', 'arm64')
          if args.tarball:
              windows_flags += '\nchrome_pgo_phase=0\n'
-@@ -382,28 +392,28 @@ def main():
+@@ -382,28 +392,29 @@ def main():
      ninja_commandline = ['third_party\\ninja\\ninja.exe']
      if args.thread_count is not None:
          ninja_commandline.append('-j')
 -        ninja_commandline.append(args.thread_count)
 +        ninja_commandline.append(str(args.thread_count))
++    ninja_commandline += ['-k', '50']
      ninja_commandline.append('-C')
      ninja_commandline.append('out\\Default')
  
@@ -118,7 +119,7 @@ index 9ae9ff9..9256617 100644
  version = 2025-11-11
  url = https://static.rust-lang.org/dist/%(version)s/rust-nightly-aarch64-pc-windows-msvc.tar.gz
 diff --git a/helium-chromium/utils/clone.py b/helium-chromium/utils/clone.py
-index c50e714..496189a 100644
+index c50e714..8f21060 100644
 --- a/helium-chromium/utils/clone.py
 +++ b/helium-chromium/utils/clone.py
 @@ -17,7 +17,7 @@ from shutil import copytree, copy, move
@@ -178,6 +179,29 @@ index c50e714..496189a 100644
  
      # Set up staging directory
      ucstaging.mkdir(exist_ok=True)
+@@ -196,11 +196,12 @@ def clone(args): # pylint: disable=too-many-branches, too-many-locals, too-many-
+     ],
+         check=True)
+ 
++    # the default filter wants Change-Id, supermium commits don't have it
+     get_logger().info('Generating: LASTCHANGE')
+     run([
+         sys.executable,
+         str(args.output / 'build' / 'util' / 'lastchange.py'), '-o',
+-        str(args.output / 'build' / 'util' / 'LASTCHANGE')
++        str(args.output / 'build' / 'util' / 'LASTCHANGE'), '--filter', '.'
+     ],
+         check=True)
+ 
+@@ -208,7 +209,7 @@ def clone(args): # pylint: disable=too-many-branches, too-many-locals, too-many-
+     run([
+         sys.executable,
+         str(args.output / 'build' / 'util' / 'lastchange.py'), '-m', 'GPU_LISTS_VERSION',
+-        '--revision-id-only', '--header',
++        '--revision-id-only', '--filter', '.', '--header',
+         str(args.output / 'gpu' / 'config' / 'gpu_lists_version.h')
+     ],
+         check=True)
 diff --git a/package.py b/package.py
 index edc46a7..1f59194 100644
 --- a/package.py

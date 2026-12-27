@@ -10,6 +10,9 @@ inputs:
   first:
     description: Whether this is the first stage
     required: true
+  token:
+    description: Token for downloading a build from another run
+    required: true
 outputs:
   finished:
     description: Whether the build is finished

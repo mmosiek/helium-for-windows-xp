@@ -44,8 +44,13 @@ def main():
     kept = [x for x in lines if not x.endswith(SKIPPED)]
     assert len(lines) - len(kept) == len(SKIPPED)
     shutil.copy(REPO / 'patches' / '04-helium-branding.patch', dest / 'patches')
-    series.write_text('\n'.join(kept + ['04-helium-branding.patch']) + '\n', encoding='utf-8',
-                      newline='\n')
+    # build fixes go last, so a saved build can pick up only the new ones
+    fixes = sorted((REPO / 'patches' / 'fixes').glob('*.patch'))
+    (dest / 'patches' / 'fixes').mkdir()
+    for fix in fixes:
+        shutil.copy(fix, dest / 'patches' / 'fixes')
+    kept += ['04-helium-branding.patch'] + [f'fixes/{x.name}' for x in fixes]
+    series.write_text('\n'.join(kept) + '\n', encoding='utf-8', newline='\n')
     print('done', dest)
 
 

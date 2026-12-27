@@ -36,6 +36,7 @@ jobs:
         with:
           arch: ${{ inputs.arch }}
           finished: 'false'
+          token: ${{ github.token }}
           first: 'true'
   stage-2:
     needs: stage-1
@@ -67,6 +68,7 @@ jobs:
         with:
           arch: ${{ inputs.arch }}
           finished: 'false'
+          token: ${{ github.token }}
           first: 'false'
   stage-3:
     needs: stage-2
@@ -98,6 +100,7 @@ jobs:
         with:
           arch: ${{ inputs.arch }}
           finished: 'false'
+          token: ${{ github.token }}
           first: 'false'
   stage-4:
     needs: stage-3
@@ -129,6 +132,7 @@ jobs:
         with:
           arch: ${{ inputs.arch }}
           finished: 'false'
+          token: ${{ github.token }}
           first: 'false'
   stage-5:
     needs: stage-4
@@ -160,6 +164,7 @@ jobs:
         with:
           arch: ${{ inputs.arch }}
           finished: 'false'
+          token: ${{ github.token }}
           first: 'false'
   stage-6:
     needs: stage-5
@@ -191,6 +196,7 @@ jobs:
         with:
           arch: ${{ inputs.arch }}
           finished: 'false'
+          token: ${{ github.token }}
           first: 'false'
   stage-7:
     needs: stage-6
@@ -222,6 +228,7 @@ jobs:
         with:
           arch: ${{ inputs.arch }}
           finished: 'false'
+          token: ${{ github.token }}
           first: 'false'
   stage-8:
     needs: stage-7
@@ -253,6 +260,7 @@ jobs:
         with:
           arch: ${{ inputs.arch }}
           finished: 'false'
+          token: ${{ github.token }}
           first: 'false'
   stage-9:
     needs: stage-8
@@ -284,6 +292,7 @@ jobs:
         with:
           arch: ${{ inputs.arch }}
           finished: 'false'
+          token: ${{ github.token }}
           first: 'false'
   stage-10:
     needs: stage-9
@@ -315,6 +324,7 @@ jobs:
         with:
           arch: ${{ inputs.arch }}
           finished: 'false'
+          token: ${{ github.token }}
           first: 'false'
   stage-11:
     needs: stage-10
@@ -346,6 +356,7 @@ jobs:
         with:
           arch: ${{ inputs.arch }}
           finished: 'false'
+          token: ${{ github.token }}
           first: 'false'
   stage-12:
     needs: stage-11
@@ -377,6 +388,7 @@ jobs:
         with:
           arch: ${{ inputs.arch }}
           finished: 'false'
+          token: ${{ github.token }}
           first: 'false'
   stage-13:
     needs: stage-12
@@ -408,6 +420,7 @@ jobs:
         with:
           arch: ${{ inputs.arch }}
           finished: 'false'
+          token: ${{ github.token }}
           first: 'false'
   stage-14:
     needs: stage-13
@@ -439,6 +452,7 @@ jobs:
         with:
           arch: ${{ inputs.arch }}
           finished: 'false'
+          token: ${{ github.token }}
           first: 'false'
   stage-15:
     needs: stage-14
@@ -470,6 +484,7 @@ jobs:
         with:
           arch: ${{ inputs.arch }}
           finished: 'false'
+          token: ${{ github.token }}
           first: 'false'
   stage-16:
     needs: stage-15
@@ -501,6 +516,7 @@ jobs:
         with:
           arch: ${{ inputs.arch }}
           finished: 'false'
+          token: ${{ github.token }}
           first: 'false'
       - if: steps.stage.outputs.finished != 'true'
         run: throw 'Build did not finish in 16 stages.'

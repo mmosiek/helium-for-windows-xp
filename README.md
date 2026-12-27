@@ -14,6 +14,9 @@ Everything is built on GitHub Actions. Just push a tag:
 `x64-*` builds 64-bit, `all-*` builds both. You can also start it by hand from the Actions tab.
 The finished zip is at the bottom of the build page.
 
+If a build fails while compiling, put the run id in `resume.json`, add the fix to `patches/fixes`
+and push a new tag. It continues from there instead of starting over.
+
 ## Running on XP
 
 You need to add `progwrp.dll` to the zip with progwrp_patcher from the author of Supermium:
