@@ -40,7 +40,10 @@ async function run() {
     }
     const args = ['build.py', '--ci', String(start), '-j', '2'];
     if (arch === 'x86') args.push('--x86');
-    const code = await exec.exec('python', args, {cwd: ROOT, ignoreReturnCode: true});
+    let tail = '';
+    const keep = data => { tail = (tail + data).slice(-3500); };
+    const listeners = {stdout: keep, stderr: keep};
+    const code = await exec.exec('python', args, {cwd: ROOT, ignoreReturnCode: true, listeners});
     if (code === 0) {
         await exec.exec('python', [...args, '--do-package'], {cwd: ROOT});
         const zips = readdirSync(`${ROOT}\\build`).filter(f => /^helium-xp_.*\.zip$/.test(f));
@@ -53,7 +56,7 @@ async function run() {
         await upload(stageName, [`${ROOT}\\stage.zip`], ROOT, 2);
         core.setOutput('finished', false);
     } else {
-        throw new Error(`Build failed with code ${code}`);
+        throw new Error(`Build failed with code ${code}\n${tail}`);
     }
 }
 

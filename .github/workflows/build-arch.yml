@@ -18,10 +18,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: |
-          python -m pip install httplib2==0.22.0 pillow
-          python scripts/prepare.py C:\hxp
-          npm install --no-audit --no-fund --prefix .github/actions/stage
+      - name: Python packages
+        run: |
+          python -m pip install httplib2==0.22.0 pillow 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
+      - name: Prepare sources
+        run: |
+          python scripts/prepare.py C:\hxp 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
+      - name: Node packages
+        working-directory: .github/actions/stage
+        run: |
+          npm install --no-audit --no-fund 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
       - id: stage
         uses: ./.github/actions/stage
         with:
@@ -40,10 +49,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: |
-          python -m pip install httplib2==0.22.0 pillow
-          python scripts/prepare.py C:\hxp
-          npm install --no-audit --no-fund --prefix .github/actions/stage
+      - name: Python packages
+        run: |
+          python -m pip install httplib2==0.22.0 pillow 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
+      - name: Prepare sources
+        run: |
+          python scripts/prepare.py C:\hxp 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
+      - name: Node packages
+        working-directory: .github/actions/stage
+        run: |
+          npm install --no-audit --no-fund 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
       - id: stage
         uses: ./.github/actions/stage
         with:
@@ -62,10 +80,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: |
-          python -m pip install httplib2==0.22.0 pillow
-          python scripts/prepare.py C:\hxp
-          npm install --no-audit --no-fund --prefix .github/actions/stage
+      - name: Python packages
+        run: |
+          python -m pip install httplib2==0.22.0 pillow 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
+      - name: Prepare sources
+        run: |
+          python scripts/prepare.py C:\hxp 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
+      - name: Node packages
+        working-directory: .github/actions/stage
+        run: |
+          npm install --no-audit --no-fund 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
       - id: stage
         uses: ./.github/actions/stage
         with:
@@ -84,10 +111,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: |
-          python -m pip install httplib2==0.22.0 pillow
-          python scripts/prepare.py C:\hxp
-          npm install --no-audit --no-fund --prefix .github/actions/stage
+      - name: Python packages
+        run: |
+          python -m pip install httplib2==0.22.0 pillow 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
+      - name: Prepare sources
+        run: |
+          python scripts/prepare.py C:\hxp 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
+      - name: Node packages
+        working-directory: .github/actions/stage
+        run: |
+          npm install --no-audit --no-fund 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
       - id: stage
         uses: ./.github/actions/stage
         with:
@@ -106,10 +142,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: |
-          python -m pip install httplib2==0.22.0 pillow
-          python scripts/prepare.py C:\hxp
-          npm install --no-audit --no-fund --prefix .github/actions/stage
+      - name: Python packages
+        run: |
+          python -m pip install httplib2==0.22.0 pillow 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
+      - name: Prepare sources
+        run: |
+          python scripts/prepare.py C:\hxp 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
+      - name: Node packages
+        working-directory: .github/actions/stage
+        run: |
+          npm install --no-audit --no-fund 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
       - id: stage
         uses: ./.github/actions/stage
         with:
@@ -128,10 +173,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: |
-          python -m pip install httplib2==0.22.0 pillow
-          python scripts/prepare.py C:\hxp
-          npm install --no-audit --no-fund --prefix .github/actions/stage
+      - name: Python packages
+        run: |
+          python -m pip install httplib2==0.22.0 pillow 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
+      - name: Prepare sources
+        run: |
+          python scripts/prepare.py C:\hxp 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
+      - name: Node packages
+        working-directory: .github/actions/stage
+        run: |
+          npm install --no-audit --no-fund 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
       - id: stage
         uses: ./.github/actions/stage
         with:
@@ -150,10 +204,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: |
-          python -m pip install httplib2==0.22.0 pillow
-          python scripts/prepare.py C:\hxp
-          npm install --no-audit --no-fund --prefix .github/actions/stage
+      - name: Python packages
+        run: |
+          python -m pip install httplib2==0.22.0 pillow 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
+      - name: Prepare sources
+        run: |
+          python scripts/prepare.py C:\hxp 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
+      - name: Node packages
+        working-directory: .github/actions/stage
+        run: |
+          npm install --no-audit --no-fund 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
       - id: stage
         uses: ./.github/actions/stage
         with:
@@ -172,10 +235,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: |
-          python -m pip install httplib2==0.22.0 pillow
-          python scripts/prepare.py C:\hxp
-          npm install --no-audit --no-fund --prefix .github/actions/stage
+      - name: Python packages
+        run: |
+          python -m pip install httplib2==0.22.0 pillow 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
+      - name: Prepare sources
+        run: |
+          python scripts/prepare.py C:\hxp 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
+      - name: Node packages
+        working-directory: .github/actions/stage
+        run: |
+          npm install --no-audit --no-fund 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
       - id: stage
         uses: ./.github/actions/stage
         with:
@@ -194,10 +266,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: |
-          python -m pip install httplib2==0.22.0 pillow
-          python scripts/prepare.py C:\hxp
-          npm install --no-audit --no-fund --prefix .github/actions/stage
+      - name: Python packages
+        run: |
+          python -m pip install httplib2==0.22.0 pillow 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
+      - name: Prepare sources
+        run: |
+          python scripts/prepare.py C:\hxp 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
+      - name: Node packages
+        working-directory: .github/actions/stage
+        run: |
+          npm install --no-audit --no-fund 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
       - id: stage
         uses: ./.github/actions/stage
         with:
@@ -216,10 +297,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: |
-          python -m pip install httplib2==0.22.0 pillow
-          python scripts/prepare.py C:\hxp
-          npm install --no-audit --no-fund --prefix .github/actions/stage
+      - name: Python packages
+        run: |
+          python -m pip install httplib2==0.22.0 pillow 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
+      - name: Prepare sources
+        run: |
+          python scripts/prepare.py C:\hxp 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
+      - name: Node packages
+        working-directory: .github/actions/stage
+        run: |
+          npm install --no-audit --no-fund 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
       - id: stage
         uses: ./.github/actions/stage
         with:
@@ -238,10 +328,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: |
-          python -m pip install httplib2==0.22.0 pillow
-          python scripts/prepare.py C:\hxp
-          npm install --no-audit --no-fund --prefix .github/actions/stage
+      - name: Python packages
+        run: |
+          python -m pip install httplib2==0.22.0 pillow 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
+      - name: Prepare sources
+        run: |
+          python scripts/prepare.py C:\hxp 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
+      - name: Node packages
+        working-directory: .github/actions/stage
+        run: |
+          npm install --no-audit --no-fund 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
       - id: stage
         uses: ./.github/actions/stage
         with:
@@ -260,10 +359,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: |
-          python -m pip install httplib2==0.22.0 pillow
-          python scripts/prepare.py C:\hxp
-          npm install --no-audit --no-fund --prefix .github/actions/stage
+      - name: Python packages
+        run: |
+          python -m pip install httplib2==0.22.0 pillow 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
+      - name: Prepare sources
+        run: |
+          python scripts/prepare.py C:\hxp 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
+      - name: Node packages
+        working-directory: .github/actions/stage
+        run: |
+          npm install --no-audit --no-fund 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
       - id: stage
         uses: ./.github/actions/stage
         with:
@@ -282,10 +390,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: |
-          python -m pip install httplib2==0.22.0 pillow
-          python scripts/prepare.py C:\hxp
-          npm install --no-audit --no-fund --prefix .github/actions/stage
+      - name: Python packages
+        run: |
+          python -m pip install httplib2==0.22.0 pillow 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
+      - name: Prepare sources
+        run: |
+          python scripts/prepare.py C:\hxp 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
+      - name: Node packages
+        working-directory: .github/actions/stage
+        run: |
+          npm install --no-audit --no-fund 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
       - id: stage
         uses: ./.github/actions/stage
         with:
@@ -304,10 +421,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: |
-          python -m pip install httplib2==0.22.0 pillow
-          python scripts/prepare.py C:\hxp
-          npm install --no-audit --no-fund --prefix .github/actions/stage
+      - name: Python packages
+        run: |
+          python -m pip install httplib2==0.22.0 pillow 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
+      - name: Prepare sources
+        run: |
+          python scripts/prepare.py C:\hxp 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
+      - name: Node packages
+        working-directory: .github/actions/stage
+        run: |
+          npm install --no-audit --no-fund 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
       - id: stage
         uses: ./.github/actions/stage
         with:
@@ -326,10 +452,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: |
-          python -m pip install httplib2==0.22.0 pillow
-          python scripts/prepare.py C:\hxp
-          npm install --no-audit --no-fund --prefix .github/actions/stage
+      - name: Python packages
+        run: |
+          python -m pip install httplib2==0.22.0 pillow 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
+      - name: Prepare sources
+        run: |
+          python scripts/prepare.py C:\hxp 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
+      - name: Node packages
+        working-directory: .github/actions/stage
+        run: |
+          npm install --no-audit --no-fund 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
       - id: stage
         uses: ./.github/actions/stage
         with:
@@ -348,10 +483,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: |
-          python -m pip install httplib2==0.22.0 pillow
-          python scripts/prepare.py C:\hxp
-          npm install --no-audit --no-fund --prefix .github/actions/stage
+      - name: Python packages
+        run: |
+          python -m pip install httplib2==0.22.0 pillow 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
+      - name: Prepare sources
+        run: |
+          python scripts/prepare.py C:\hxp 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
+      - name: Node packages
+        working-directory: .github/actions/stage
+        run: |
+          npm install --no-audit --no-fund 2>&1 | Tee-Object -Variable log
+          if ($LASTEXITCODE) { echo "::error::$(($log | Select-Object -Last 25) -join '%0A')"; exit 1 }
       - id: stage
         uses: ./.github/actions/stage
         with:
