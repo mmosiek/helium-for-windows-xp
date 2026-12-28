@@ -1,0 +1,52 @@
+name: test stage
+on:
+  push:
+    branches:
+      - test-stage
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  stage-1:
+    runs-on: windows-2022
+    outputs:
+      finished: ${{ steps.stage.outputs.finished }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir C:\hxp\build\src, C:\hxp\patches\fixes
+          copy test\build.py C:\hxp
+          'x' | Out-File C:\hxp\build\src\old.txt
+          (Get-Item C:\hxp\build\src\old.txt).LastWriteTime = '2020-01-02'
+          New-Item -ItemType SymbolicLink -Path C:\hxp\build\src\dead -Target C:\nothing\here
+      - run: npm install --no-audit --no-fund
+        working-directory: .github/actions/stage
+      - id: stage
+        uses: ./.github/actions/stage
+        with:
+          arch: x86
+          finished: 'false'
+          token: ${{ github.token }}
+          first: 'true'
+  stage-2:
+    needs: stage-1
+    if: needs.stage-1.outputs.finished != 'true'
+    runs-on: windows-2022
+    outputs:
+      finished: ${{ steps.stage.outputs.finished }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir C:\hxp\build\src, C:\hxp\patches\fixes
+          copy test\build.py C:\hxp
+      - run: npm install --no-audit --no-fund
+        working-directory: .github/actions/stage
+      - id: stage
+        uses: ./.github/actions/stage
+        with:
+          arch: x86
+          finished: 'false'
+          token: ${{ github.token }}
+          first: 'false'
