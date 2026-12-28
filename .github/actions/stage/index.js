@@ -23,11 +23,17 @@ async function upload(name, files, root, days) {
     throw new Error(`Could not upload ${name}`);
 }
 
+// exit code 1 is only a warning, there are always a few broken symlinks in src
+async function run7z(args) {
+    const code = await exec.exec('7z', [...args, '-bso0'], {ignoreReturnCode: true});
+    if (code > 1) throw new Error(`7z failed with code ${code}`);
+}
+
 async function saveBuild(stageName) {
     const fixes = readdirSync(`${ROOT}\\patches\\fixes`).filter(f => f.endsWith('.patch'));
     writeFileSync(`${ROOT}\\build\\src\\.fixes`, fixes.join('\n') + '\n');
     await new Promise(r => setTimeout(r, 5000));
-    await exec.exec('7z', ['a', '-tzip', `${ROOT}\\stage.zip`, `${ROOT}\\build\\src`, '-mx=3', '-mtc=on', '-bso0']);
+    await run7z(['a', '-tzip', `${ROOT}\\stage.zip`, `${ROOT}\\build\\src`, '-mx=3', '-mtc=on']);
     await upload(stageName, [`${ROOT}\\stage.zip`], ROOT, 5);
 }
 
@@ -62,7 +68,7 @@ async function run() {
     if (!first || resume) {
         await exec.exec(process.execPath, [`${import.meta.dirname}\\download.js`, stageName, `${ROOT}\\build`, resume],
             {env: {...process.env, GH_TOKEN: core.getInput('token')}});
-        await exec.exec('7z', ['x', `${ROOT}\\build\\stage.zip`, `-o${ROOT}\\build`, '-y', '-bso0']);
+        await run7z(['x', `${ROOT}\\build\\stage.zip`, `-o${ROOT}\\build`, '-y']);
         await io.rmRF(`${ROOT}\\build\\stage.zip`);
         await exec.exec('python', ['scripts/apply_fixes.py', ROOT]);
     }
